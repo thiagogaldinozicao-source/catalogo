@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Gera o estoque.json do catálogo a partir do estoque do Zicão Gestão (cópia da tarefa agendada, v1.121 — 21/11/2026).
+"""Gera o estoque.json do catálogo a partir do estoque do Zicão Gestão (cópia da tarefa agendada, v1.122 — 05/12/2026).
 Uso: python3 sync_catalogo.py <pasta_produtos> <pasta_vendas> <saida estoque.json> [--fotos <pasta_fotos>] [--config <geral.json>]
 Nunca grava custo, IMEI inteiro (só os 4 últimos), série ou dados de cliente. Do config só copia "campanhas".
 Promo: manda pn/pp/pi/pf quando a promo já vale ou começa amanhã (Brasília); o navegador troca o preço na data certa.
 v1.121: lacrado (novo) sai SEM preço ("cs": 1 → o site mostra "Consulte o valor"); preço do lacrado não vai pro arquivo.
+v1.122: seminovo leva "l" = vaga do organizador (ex.: 6K), que o site junta ao código da mensagem do WhatsApp.
 A tarefa agendada NÃO roda esta cópia do repo: o texto do script vai dentro da própria tarefa. Mudou aqui? Atualize lá também."""
 import json, glob, os, re, sys, unicodedata, base64, hashlib
 from collections import Counter
@@ -215,6 +216,9 @@ for pid, p in produtos.items():
             imei = re.sub(r"\D", "", str(p.get("imei") or ""))
             if len(imei) >= 4:
                 it["k"] = imei[-4:]
+            loc = re.sub(r"[^0-9A-Za-z]", "", str(p.get("local") or "")).upper()[:4]
+            if loc:
+                it["l"] = loc  # v1.122: vaga do organizador (ex.: 6K), só vai no código da mensagem do WhatsApp
     else:
         if p.get("garantiaDias") not in (None, ""):
             it["garDias"] = int(num(p.get("garantiaDias")))

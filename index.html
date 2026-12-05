@@ -781,7 +781,7 @@ const estado=!ap?'':it.cond==='novo'?'novo lacrado':it.bat?`semi-novo, bateria $
 const desc=[nomeDe(it),it.cap,it.cor].filter(Boolean).join(' ')+(estado?` (${estado})`:'');
 const n=Number(pg);
 const pag=n?`no cartão em ${n}x de R$ ${fmt2(valorParcela(vista,n))} (total R$ ${fmt2(valorParcela(vista,n)*n)})`:`R$ ${precoTexto(it)} no Pix`;
-const cod=it.k?` Cód. ${it.k}.`:'';
+const cod=it.k||it.l?` Cód. ${[it.k,it.l].filter(Boolean).join('-')}.`:''; /* l = vaga no organizador (só o Thiago entende) */
 if(consulta(it)) return encodeURIComponent(`Olá! Tenho interesse ${ap?'no':'em'} ${desc}${it.enc?', por encomenda':''}. Qual o valor${it.enc?' e o prazo':''}?${cod}`);
 return encodeURIComponent(it.enc?`Olá! Tenho interesse no ${desc}, por encomenda — ${pag}. Qual o prazo?`:`Olá! Tenho interesse ${ap?'no':'em'} ${desc} — ${pag}.${cod} Ainda tem?`);
 }
